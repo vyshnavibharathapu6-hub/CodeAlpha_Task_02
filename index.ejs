@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <title>DevConnect - News Feed</title>
+    <style>
+        body { background-color: #0f172a; font-family: 'Segoe UI', sans-serif; color: #e2e8f0; padding-bottom: 90px; }
+        .navbar-dev { background-color: #1e293b; border-bottom: 1px solid #334155; }
+        .feed-card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; }
+        .form-control, .form-select { background-color: #0f172a; border: 1px solid #475569; color: #fff; }
+        .form-control:focus, .form-select:focus { background-color: #0f172a; color: #fff; border-color: #38bdf8; box-shadow: none; }
+        .bottom-nav { background: #1e293b; border-top: 1px solid #334155; z-index: 1030; }
+        .nav-link-custom { text-decoration: none; color: #94a3b8; font-size: 13px; font-weight: 500; }
+        .nav-link-custom.active, .nav-link-custom:hover { color: #38bdf8; }
+        .nav-icon { font-size: 18px; display: block; }
+        .tag-badge { background-color: #334155; color: #38bdf8; text-decoration: none; font-size: 12px; border-radius: 6px; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-dark navbar-dev px-4 py-2 sticky-top">
+        <div class="container d-flex justify-content-between align-items-center">
+            <a class="navbar-brand fw-bold text-info fs-4" href="/">&lt;DevConnect/&gt;</a>
+            <div class="d-flex align-items-center gap-3">
+                <span class="text-secondary small d-none d-md-inline">⚡ Welcome, <strong><%= user.username %></strong></span>
+                <a class="btn btn-outline-light btn-sm rounded-pill px-3" href="/logout">Sign Out</a>
+            </div>
+        </nav>
+
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-lg-4 mb-4">
+                <div class="p-3 feed-card text-center">
+                    <div class="rounded-circle bg-info text-dark d-inline-flex align-items-center justify-content-center fw-bold fs-3 mb-2" style="width: 60px; height: 60px;">
+                        <%= user.username.charAt(0).toUpperCase() %>
+                    </div>
+                    <h5 class="fw-bold text-light mb-1"><%= user.username %></h5>
+                    <p class="text-secondary small px-2"><%= user.bio %></p>
+                    <hr class="border-secondary">
+                    <div class="d-flex justify-content-around text-start small">
+                        <div><span class="text-info fw-bold">🤝 Connections:</span> <%= user.connections %></div>
+                        <div><span class="text-info fw-bold">📝 Posts:</span> <%= posts.length %></div>
+                    </div>
+                </div>
+
+                <div class="p-3 feed-card mt-3">
+                    <h6 class="fw-bold text-secondary mb-2 text-uppercase small">Filter Posts By Stack</h6>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="/" class="badge tag-badge px-3 py-2 <%= !selectedTag ? 'bg-info text-dark' : '' %>">#all_feed</a>
+                        <a href="/?tag=webdev" class="badge tag-badge px-3 py-2 <%= selectedTag === 'webdev' ? 'bg-info text-dark' : '' %>">#webdev</a>
+                        <a href="/?tag=python" class="badge tag-badge px-3 py-2 <%= selectedTag === 'python' ? 'bg-info text-dark' : '' %>">#python</a>
+                        <a href="/?tag=ml" class="badge tag-badge px-3 py-2 <%= selectedTag === 'ml' ? 'bg-info text-dark' : '' %>">#ml</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-8">
+                <div class="p-4 feed-card mb-4 shadow-sm">
+                    <h6 class="fw-bold text-light mb-3">Share a Project Update or Code Snippet</h6>
+                    <form action="/post" method="POST">
+                        <div class="mb-3">
+                            <textarea name="content" class="form-control rounded-3" rows="3" placeholder="What technical workspace problem are you crushing today?" required></textarea>
+                        </div>
+                        <div class="row g-2 align-items-center">
+                            <div class="col-sm-5">
+                                <select name="tag" class="form-select form-select-sm rounded-3">
+                                    <option value="webdev">#webdev (Full Stack / Frontend / Backend)</option>
+                                    <option value="python">#python (Data Scripting / Core)</option>
+                                    <option value="ml">#ml (Data Science / Machine Learning)</option>
+                                </select>
+                            </div>
+                            <div class="col-sm-7 text-sm-end mt-2 mt-sm-0">
+                                <button type="submit" class="btn btn-info btn-sm rounded-pill px-4 fw-bold shadow-sm">Publish Post</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <h6 class="text-secondary mb-3 text-uppercase small">Active Activity Feed Stream (<%= selectedTag ? '#' + selectedTag : 'All Stacks' %>)</h6>
+                <% if(posts.length === 0) { %>
+                    <div class="feed-card p-4 text-center text-muted">No developer logs found under this filter query.</div>
+                <% } %>
+                <% posts.forEach(post => { %>
+                    <div class="feed-card p-4 mb-3 shadow-sm">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="rounded-circle bg-secondary text-white d-inline-flex align-items-center justify-content-center font-weight-bold small" style="width: 32px; height: 32px; font-size: 12px;">
+                                    <%= post.username.charAt(0).toUpperCase() %>
+                                </div>
+                                <span class="fw-bold text-light small">@<%= post.username %></span>
+                            </div>
+                            <span class="badge bg-dark text-info border border-secondary">#<%= post.tag %></span>
+                        </div>
+                        <p class="text-light-50 small mb-3" style="white-space: pre-line; line-height: 1.6;"><%= post.content %></p>
+                        
+                        <div class="d-flex align-items-center gap-3 border-bottom border-secondary pb-2 mb-3">
+                            <form action="/like//<%= post._id %>" method="POST" class="m-0">
+                                <button type="submit" class="btn btn-sm btn-outline-info rounded-pill px-3">🚀 Upvote (<%= post.likes %>)</button>
+                            </form>
+                            <span class="text-secondary small">💬 <%= post.comments.length %> Comments</span>
+                        </div>
+
+                        <div class="comments-block">
+                            <% post.comments.forEach(comment => { %>
+                                <div class="bg-dark p-2 rounded-3 mb-2 small border border-secondary-subtle">
+                                    <strong class="text-info">@<%= comment.username %>:</strong> 
+                                    <span class="text-white-50"><%= comment.text %></span>
+                                </div>
+                            <% }) %>
+                            <form action="/comment/<%= post._id %>" method="POST" class="mt-2 d-flex gap-2">
+                                <input type="text" name="commentText" class="form-control form-control-sm rounded-pill" placeholder="Write a code review comment response..." required>
+                                <button type="submit" class="btn btn-secondary btn-sm rounded-pill px-3">Reply</button>
+                            </form>
+                        </div>
+                    </div>
+                <% }) %>
+            </div>
+        </div>
+    </div>
+
+    <div class="fixed-bottom bottom-nav py-2 text-center shadow-lg">
+        <div class="container d-flex justify-content-around">
+            <a href="/" class="nav-link-custom active"><span class="nav-icon">🏠</span>Feed Hub</a>
+            <a href="/profile" class="nav-link-custom"><span class="nav-icon">👤</span>My Profile</a>
+            <a href="#" onclick="alert('⚡ Live Network Connection Requests Engine: Active updates arriving.')" class="nav-link-custom"><span class="nav-icon">🤝</span>Connect</a>
+            <a href="#" onclick="alert('📢 Hackathon Offers & Event Schedules Dashboard Coming Soon!')" class="nav-link-custom"><span class="nav-icon">🏆</span>Challenges</a>
+        </div>
+    </div>
+
+</body>
+</html>
